@@ -138,9 +138,16 @@ class ExactSourceCheckoutGate(unittest.TestCase):
         self.assert_dirty_denied("tracked symlink type differs from HEAD")
 
     def test_core_ignorecase_true_cannot_hide_case_variant_new_file(self):
-        (self.root / "SOURCE.atto").write_text("untracked attacker source\n", encoding="utf-8")
+        variant = self.root / "SOURCE.atto"
+        # On a case-insensitive filesystem this spelling aliases the tracked
+        # file instead of creating a second directory entry. The exact-byte
+        # gate must still reject the physical source replacement.
+        aliases_tracked = variant.exists()
+        variant.write_text("untracked attacker source\n", encoding="utf-8")
         self.git("config", "core.ignorecase", "true")
-        self.assert_dirty_denied()
+        expected = ("physical source bytes differ from HEAD" if aliases_tracked
+                    else "checkout has staged, modified or untracked files")
+        self.assert_dirty_denied(expected)
 
     def test_clean_checkout_is_accepted_with_relaxed_repository_git_config(self):
         for key, value in (("core.filemode", "false"), ("core.symlinks", "false"),
