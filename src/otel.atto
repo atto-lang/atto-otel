@@ -67,7 +67,7 @@ define pub module otel as
           set digit <- digit + 1;
         fi
       fi
-      if digit > 0 || result != "" do set result <- result + digits.get(digit); fi
+      if digit > 0 || result neq "" do set result <- result + digits.get(digit); fi
     }
     return value < 0 ? "-" + result : result;
   }
@@ -76,21 +76,21 @@ define pub module otel as
   // mutable threshold and no implicit access to environment variables.
   // Callers must check should_log() BEFORE constructing an expensive log body.
   pub fnc severity_rank(String level): int {
-    if level == "TRACE" do return 10; fi
-    if level == "DEBUG" do return 20; fi
-    if level == "INFO" do return 30; fi
-    if level == "WARN" || level == "WARNING" do return 40; fi
-    if level == "ERROR" do return 50; fi
-    if level == "FATAL" do return 60; fi
+    if level eq "TRACE" do return 10; fi
+    if level eq "DEBUG" do return 20; fi
+    if level eq "INFO" do return 30; fi
+    if level eq "WARN" || level eq "WARNING" do return 40; fi
+    if level eq "ERROR" do return 50; fi
+    if level eq "FATAL" do return 60; fi
     return -1;
   }
 
   // Unknown severities and thresholds fail closed. ALL/OFF are threshold-only.
   pub fnc should_log(String level, String minimum): bool {
-    if minimum == "OFF" do return false; fi
+    if minimum eq "OFF" do return false; fi
     val int rank = severity_rank(level);
     if rank < 0 do return false; fi
-    if minimum == "ALL" do return true; fi
+    if minimum eq "ALL" do return true; fi
     val int threshold = severity_rank(minimum);
     return threshold >= 0 && rank >= threshold;
   }
@@ -154,8 +154,8 @@ define pub module otel as
     // Actor-local mutation makes completion idempotent; never share a live Span.
     pub finish(mut self)(String outcome, int http_status): bool {
       if self.ended do return false; fi
-      self.duration = self.elapsed_ns();
-      self.ended = true;
+      set self.duration <- self.elapsed_ns();
+      set self.ended <- true;
       val int duration = self.duration;
       stdio.println("{\"schema\":\"oreslang-otel.v1\",\"signal\":\"span\",\"timestamp_unix_ms\":" + integer(process.unix_ms())
         + ",\"service\":" + quote(self.service) + ",\"ores_trace_id\":" + quote(self.trace)
