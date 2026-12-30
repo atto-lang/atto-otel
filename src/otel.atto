@@ -1,5 +1,7 @@
 // Native telemetry: actor-local spans, explicit correlation, JSON Lines export.
-define module otel as
+namespace telemetry;
+
+define pub module otel as
   pub fnc quote(String value): String {
     let String escaped = value.replace_literal("\\", "\\\\").replace_literal("\"", "\\\"");
     set escaped = escaped.replace_literal("\n", "\\n").replace_literal("\r", "\\r").replace_literal("\t", "\\t");
@@ -37,7 +39,7 @@ define module otel as
 
   pub fnc integer(int value): String {
     val digits = arr["0", "1", "2", "3", "4", "5", "6", "7", "8", "9"];
-    if value == 0; then return "0"; fi
+    if value == 0 do return "0"; fi
     // Negative accumulation also handles the minimum signed 64-bit value.
     val powers = arr[-1000000000000000000, -100000000000000000, -10000000000000000, -1000000000000000, -100000000000000, -10000000000000, -1000000000000, -100000000000, -10000000000, -1000000000, -100000000, -10000000, -1000000, -100000, -10000, -1000, -100, -10, -1];
     let int remaining = value > 0 ? -value : value;
@@ -47,25 +49,25 @@ define module otel as
       // Select a digit in at most four exact comparisons/subtractions. All
       // multiples fit int64, including -10^18 * 8, and no float division is
       // used. Keep encoding policy in Oreslang rather than a host formatter.
-      if remaining <= power; then
-        if remaining <= power * 8; then
+      if remaining <= power do
+        if remaining <= power * 8 do
           set remaining = remaining - power * 8;
           set digit = digit + 8;
         fi
-        if remaining <= power * 4; then
+        if remaining <= power * 4 do
           set remaining = remaining - power * 4;
           set digit = digit + 4;
         fi
-        if remaining <= power * 2; then
+        if remaining <= power * 2 do
           set remaining = remaining - power * 2;
           set digit = digit + 2;
         fi
-        if remaining <= power; then
+        if remaining <= power do
           set remaining = remaining - power;
           set digit = digit + 1;
         fi
       fi
-      if digit > 0 || result != ""; then set result = result + digits.get(digit); fi
+      if digit > 0 || result != "" do set result = result + digits.get(digit); fi
     }
     return value < 0 ? "-" + result : result;
   }
@@ -74,21 +76,21 @@ define module otel as
   // mutable threshold and no implicit access to environment variables.
   // Callers must check should_log() BEFORE constructing an expensive log body.
   pub fnc severity_rank(String level): int {
-    if level == "TRACE"; then return 10; fi
-    if level == "DEBUG"; then return 20; fi
-    if level == "INFO"; then return 30; fi
-    if level == "WARN" || level == "WARNING"; then return 40; fi
-    if level == "ERROR"; then return 50; fi
-    if level == "FATAL"; then return 60; fi
+    if level == "TRACE" do return 10; fi
+    if level == "DEBUG" do return 20; fi
+    if level == "INFO" do return 30; fi
+    if level == "WARN" || level == "WARNING" do return 40; fi
+    if level == "ERROR" do return 50; fi
+    if level == "FATAL" do return 60; fi
     return -1;
   }
 
   // Unknown severities and thresholds fail closed. ALL/OFF are threshold-only.
   pub fnc should_log(String level, String minimum): bool {
-    if minimum == "OFF"; then return false; fi
+    if minimum == "OFF" do return false; fi
     val int rank = severity_rank(level);
-    if rank < 0; then return false; fi
-    if minimum == "ALL"; then return true; fi
+    if rank < 0 do return false; fi
+    if minimum == "ALL" do return true; fi
     val int threshold = severity_rank(minimum);
     return threshold >= 0 && rank >= threshold;
   }
@@ -134,24 +136,24 @@ define module otel as
     pub trace_id(): String { return self.trace; }
     pub span_id(): String { return self.id; }
     pub elapsed_ns(): int {
-      if self.ended; then return self.duration; fi
+      if self.ended do return self.duration; fi
       val int current = now_ns();
-      if current <= self.started; then return 0; fi
+      if current <= self.started do return 0; fi
       // Subtraction may overflow signed int64 when callers reconstruct a
       // corrupted or extremely old start_at timestamp. Saturate instead of
       // raising an arithmetic exception during span teardown.
-      if self.started < 0 && current > 9223372036854775807 + self.started; then
+      if self.started < 0 && current > 9223372036854775807 + self.started do
         return 9223372036854775807;
       fi
       return current - self.started;
     }
     pub event(String level, String message): void {
-      if !self.ended; then log(self.service, self.trace, self.id, level, message); fi
+      if !self.ended do log(self.service, self.trace, self.id, level, message); fi
       return;
     }
     // Actor-local mutation makes completion idempotent; never share a live Span.
     pub finish(mut self)(String outcome, int http_status): bool {
-      if self.ended; then return false; fi
+      if self.ended do return false; fi
       self.duration = self.elapsed_ns();
       self.ended = true;
       val int duration = self.duration;

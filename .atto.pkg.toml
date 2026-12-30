@@ -1,0 +1,13 @@
+[package]
+name = "@atto-lang.observability.otel"
+version = "0.1.0"
+
+[source]
+roots = ["src"]
+import_paths = []
+
+[namespaces]
+telemetry = "src/otel.atto"
+
+[exports]
+telemetry = "telemetry"

@@ -12,6 +12,19 @@ This repository is maintained at [atto-lang/atto-otel](https://github.com/atto-l
 
 Instrumentation interfaces, context propagation, export compatibility, and actor-safe telemetry.
 
+## Package use
+
+```toml
+[dependencies]
+"@atto-lang.observability.otel" = { path = "dependencies/otel" }
+```
+
+```atto
+import module otel from pkg "@atto-lang.observability.otel/telemetry";
+```
+
+The telemetry module uses the allocator-enabled string prelude and the existing hosted stdio and process telemetry intrinsics. Hosted capability admission is required for emission, clock reads and unique identifiers.
+
 ## API and contract expectations
 
 - Expose general-purpose interfaces that are usable without an Atto commercial account.
