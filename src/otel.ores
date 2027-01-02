@@ -2,36 +2,36 @@
 define module otel as
   pub fnc quote(String value): String {
     let String escaped = value.replace_literal("\\", "\\\\").replace_literal("\"", "\\\"");
-    escaped = escaped.replace_literal("\n", "\\n").replace_literal("\r", "\\r").replace_literal("\t", "\\t");
-    escaped = escaped.replace_literal("\u0000", "\\u0000"); // U+0000
-    escaped = escaped.replace_literal("\u0001", "\\u0001"); // U+0001
-    escaped = escaped.replace_literal("\u0002", "\\u0002"); // U+0002
-    escaped = escaped.replace_literal("\u0003", "\\u0003"); // U+0003
-    escaped = escaped.replace_literal("\u0004", "\\u0004"); // U+0004
-    escaped = escaped.replace_literal("\u0005", "\\u0005"); // U+0005
-    escaped = escaped.replace_literal("\u0006", "\\u0006"); // U+0006
-    escaped = escaped.replace_literal("\u0007", "\\u0007"); // U+0007
-    escaped = escaped.replace_literal("\u0008", "\\u0008"); // U+0008
-    escaped = escaped.replace_literal("\u000b", "\\u000b"); // U+000B
-    escaped = escaped.replace_literal("\u000c", "\\u000c"); // U+000C
-    escaped = escaped.replace_literal("\u000e", "\\u000e"); // U+000E
-    escaped = escaped.replace_literal("\u000f", "\\u000f"); // U+000F
-    escaped = escaped.replace_literal("\u0010", "\\u0010"); // U+0010
-    escaped = escaped.replace_literal("\u0011", "\\u0011"); // U+0011
-    escaped = escaped.replace_literal("\u0012", "\\u0012"); // U+0012
-    escaped = escaped.replace_literal("\u0013", "\\u0013"); // U+0013
-    escaped = escaped.replace_literal("\u0014", "\\u0014"); // U+0014
-    escaped = escaped.replace_literal("\u0015", "\\u0015"); // U+0015
-    escaped = escaped.replace_literal("\u0016", "\\u0016"); // U+0016
-    escaped = escaped.replace_literal("\u0017", "\\u0017"); // U+0017
-    escaped = escaped.replace_literal("\u0018", "\\u0018"); // U+0018
-    escaped = escaped.replace_literal("\u0019", "\\u0019"); // U+0019
-    escaped = escaped.replace_literal("\u001a", "\\u001a"); // U+001A
-    escaped = escaped.replace_literal("\u001b", "\\u001b"); // U+001B
-    escaped = escaped.replace_literal("\u001c", "\\u001c"); // U+001C
-    escaped = escaped.replace_literal("\u001d", "\\u001d"); // U+001D
-    escaped = escaped.replace_literal("\u001e", "\\u001e"); // U+001E
-    escaped = escaped.replace_literal("\u001f", "\\u001f"); // U+001F
+    set escaped <- escaped.replace_literal("\n", "\\n").replace_literal("\r", "\\r").replace_literal("\t", "\\t");
+    set escaped <- escaped.replace_literal("\u0000", "\\u0000"); // U+0000
+    set escaped <- escaped.replace_literal("\u0001", "\\u0001"); // U+0001
+    set escaped <- escaped.replace_literal("\u0002", "\\u0002"); // U+0002
+    set escaped <- escaped.replace_literal("\u0003", "\\u0003"); // U+0003
+    set escaped <- escaped.replace_literal("\u0004", "\\u0004"); // U+0004
+    set escaped <- escaped.replace_literal("\u0005", "\\u0005"); // U+0005
+    set escaped <- escaped.replace_literal("\u0006", "\\u0006"); // U+0006
+    set escaped <- escaped.replace_literal("\u0007", "\\u0007"); // U+0007
+    set escaped <- escaped.replace_literal("\u0008", "\\u0008"); // U+0008
+    set escaped <- escaped.replace_literal("\u000b", "\\u000b"); // U+000B
+    set escaped <- escaped.replace_literal("\u000c", "\\u000c"); // U+000C
+    set escaped <- escaped.replace_literal("\u000e", "\\u000e"); // U+000E
+    set escaped <- escaped.replace_literal("\u000f", "\\u000f"); // U+000F
+    set escaped <- escaped.replace_literal("\u0010", "\\u0010"); // U+0010
+    set escaped <- escaped.replace_literal("\u0011", "\\u0011"); // U+0011
+    set escaped <- escaped.replace_literal("\u0012", "\\u0012"); // U+0012
+    set escaped <- escaped.replace_literal("\u0013", "\\u0013"); // U+0013
+    set escaped <- escaped.replace_literal("\u0014", "\\u0014"); // U+0014
+    set escaped <- escaped.replace_literal("\u0015", "\\u0015"); // U+0015
+    set escaped <- escaped.replace_literal("\u0016", "\\u0016"); // U+0016
+    set escaped <- escaped.replace_literal("\u0017", "\\u0017"); // U+0017
+    set escaped <- escaped.replace_literal("\u0018", "\\u0018"); // U+0018
+    set escaped <- escaped.replace_literal("\u0019", "\\u0019"); // U+0019
+    set escaped <- escaped.replace_literal("\u001a", "\\u001a"); // U+001A
+    set escaped <- escaped.replace_literal("\u001b", "\\u001b"); // U+001B
+    set escaped <- escaped.replace_literal("\u001c", "\\u001c"); // U+001C
+    set escaped <- escaped.replace_literal("\u001d", "\\u001d"); // U+001D
+    set escaped <- escaped.replace_literal("\u001e", "\\u001e"); // U+001E
+    set escaped <- escaped.replace_literal("\u001f", "\\u001f"); // U+001F
     return "\"" + escaped + "\"";
   }
 
@@ -49,23 +49,23 @@ define module otel as
       // used. Keep encoding policy in Oreslang rather than a host formatter.
       if remaining <= power; then
         if remaining <= power * 8; then
-          remaining = remaining - power * 8;
-          digit = digit + 8;
+          set remaining <- remaining - power * 8;
+          set digit <- digit + 8;
         fi
         if remaining <= power * 4; then
-          remaining = remaining - power * 4;
-          digit = digit + 4;
+          set remaining <- remaining - power * 4;
+          set digit <- digit + 4;
         fi
         if remaining <= power * 2; then
-          remaining = remaining - power * 2;
-          digit = digit + 2;
+          set remaining <- remaining - power * 2;
+          set digit <- digit + 2;
         fi
         if remaining <= power; then
-          remaining = remaining - power;
-          digit = digit + 1;
+          set remaining <- remaining - power;
+          set digit <- digit + 1;
         fi
       fi
-      if digit > 0 || result != ""; then result = result + digits.get(digit); fi
+      if digit > 0 || result != ""; then set result <- result + digits.get(digit); fi
     }
     return value < 0 ? "-" + result : result;
   }
